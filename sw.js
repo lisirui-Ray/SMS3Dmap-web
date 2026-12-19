@@ -1,6 +1,6 @@
 // SMS3Dmap 网页版 Service Worker
 // 每次发布新版本时请递增 CACHE_NAME，使旧缓存被清理。
-const CACHE_NAME = 'sms3d-web-f8a78eaa0261';
+const CACHE_NAME = 'sms3d-web-98faedba4e30';
 const CORE_ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', event => {

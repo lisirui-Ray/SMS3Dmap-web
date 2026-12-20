@@ -2,7 +2,7 @@
 // 每次发布新版本时请递增 CACHE_NAME，使旧缓存被清理。
 // 注意：index.html 会给 dist 资源 URL 加 ?v=<版本哈希>；这里按完整 URL 缓存，
 // 旧版本的 dist 条目不会命中新版本 URL，避免只更新 wasm 时被旧缓存挡住。
-const CACHE_NAME = 'sms3d-web-3eae3ea67b6a';
+const CACHE_NAME = 'sms3d-web-78d312310c7e';
 const CORE_ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', event => {

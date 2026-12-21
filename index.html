@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="theme-color" content="#102b46">
   <title>深中 3D 导航地图</title>
   <style>
@@ -52,7 +52,7 @@
 const $ = id => document.getElementById(id);
 // 发布脚本 tools/deploy_github.py 会把这里的版本号替换为内容哈希。
 // dist 资源 URL 都带上这个版本参数，避免旧 Service Worker/HTTP 缓存跨版本复用旧 wasm/js/data。
-const SW_CACHE_NAME='sms3d-web-559a919381c9';
+const SW_CACHE_NAME='sms3d-web-cca0e31dbaee';
 const ASSET_VERSION=encodeURIComponent(SW_CACHE_NAME);
 const diagnostics=[];
 const reportDiagnostic=text=>{diagnostics.push(String(text));if(diagnostics.length>40)diagnostics.shift();if(new URLSearchParams(location.search).has('debug'))$('debugPanel').textContent=diagnostics.join('\n');};

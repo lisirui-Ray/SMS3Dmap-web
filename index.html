@@ -52,7 +52,7 @@
 const $ = id => document.getElementById(id);
 // 发布脚本 tools/deploy_github.py 会把这里的版本号替换为内容哈希。
 // dist 资源 URL 都带上这个版本参数，避免旧 Service Worker/HTTP 缓存跨版本复用旧 wasm/js/data。
-const SW_CACHE_NAME='sms3d-web-cca0e31dbaee';
+const SW_CACHE_NAME='sms3d-web-146762dfbc2b';
 const ASSET_VERSION=encodeURIComponent(SW_CACHE_NAME);
 const diagnostics=[];
 const reportDiagnostic=text=>{diagnostics.push(String(text));if(diagnostics.length>40)diagnostics.shift();if(new URLSearchParams(location.search).has('debug'))$('debugPanel').textContent=diagnostics.join('\n');};
@@ -276,7 +276,8 @@ var Module = {
     ready=true; resize();
     $('progressBar').style.width='100%'; $('loadPercent').textContent='100%'; $('loadText').textContent='校园地图已就绪';
     $('loading').style.display='none';
-    setInterval(()=>call('web_frame'),1000/60);
+    const frameLoop=()=>{call('web_frame');requestAnimationFrame(frameLoop);};
+    requestAnimationFrame(frameLoop);
     setInterval(()=>{if(Module.webPersist)Module.webPersist();},5000);
     setTimeout(warmAssetCache,2000);
   },

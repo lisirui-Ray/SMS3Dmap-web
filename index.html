@@ -75,7 +75,7 @@
 const $ = id => document.getElementById(id);
 // 发布脚本 tools/deploy_github.py 会把这里的版本号替换为内容哈希。
 // dist 资源 URL 都带上这个版本参数，避免旧 Service Worker/HTTP 缓存跨版本复用旧 wasm/js/data。
-const SW_CACHE_NAME='sms3d-web-f3eee860f2e1';
+const SW_CACHE_NAME='sms3d-web-ec39242ba47e';
 const ASSET_VERSION=encodeURIComponent(SW_CACHE_NAME);
 const diagnostics=[];
 const reportDiagnostic=text=>{diagnostics.push(String(text));if(diagnostics.length>40)diagnostics.shift();if(new URLSearchParams(location.search).has('debug'))$('debugPanel').textContent=diagnostics.join('\n');};
@@ -181,22 +181,27 @@ function syncTextPanelPosition(){
   const panel=$('textPanel');
   if(!panel||panel.hidden){ textPanelLastTransform=''; return; }
   panel.style.transform='translate(-50%, 0px)';
-  const rect=panel.getBoundingClientRect();
+  // 以输入框本身为准：旋转后的横屏里整条表单可能很高，只保证焦点输入框完整可见，
+  // 并限制上移量使输入框顶部也不会被挤出可视区域。
+  const input=$('textInput');
+  const rect=input.getBoundingClientRect();
   const vv=window.visualViewport;
   const visibleTop=vv?vv.offsetTop:0;
   const visibleBottom=vv?(vv.offsetTop+vv.height):window.innerHeight;
   const gap=8;
-  const shift=Math.ceil(Math.max(0,rect.bottom-(visibleBottom-gap)));
+  const need=Math.ceil(Math.max(0,rect.bottom-(visibleBottom-gap)));
+  const available=Math.max(0,Math.floor(rect.top-(visibleTop+gap)));
+  const shift=Math.min(need,available);
   let transform='translate(-50%, 0px)';
   if(shift>0){
     transform=isRotated()
       ? `translate(calc(-50% - ${shift}px), 0px)`
       : `translate(-50%, ${-shift}px)`;
   }
-  if(transform!==textPanelLastTransform){
-    panel.style.transform=transform;
-    textPanelLastTransform=transform;
-  }
+  // 注意：每次测量前都先把内联样式重置成基础位置，因此计算结果即使与上次相同也必须重新写入，
+  // 不能按上次的 transform 做缓存，否则 focus/blur 的定时回调会把刚上移的输入框复位。
+  panel.style.transform=transform;
+  textPanelLastTransform=transform;
 }
 $('textPanel').addEventListener('submit',event=>{event.preventDefault();call('web_text_submit');});
 $('textInput').addEventListener('input',event=>call('web_text_input',event.target.value));

@@ -75,7 +75,7 @@
 const $ = id => document.getElementById(id);
 // 发布脚本 tools/deploy_github.py 会把这里的版本号替换为内容哈希。
 // dist 资源 URL 都带上这个版本参数，避免旧 Service Worker/HTTP 缓存跨版本复用旧 wasm/js/data。
-const SW_CACHE_NAME='sms3d-web-fb59e541c748';
+const SW_CACHE_NAME='sms3d-web-f3eee860f2e1';
 const ASSET_VERSION=encodeURIComponent(SW_CACHE_NAME);
 const diagnostics=[];
 const reportDiagnostic=text=>{diagnostics.push(String(text));if(diagnostics.length>40)diagnostics.shift();if(new URLSearchParams(location.search).has('debug'))$('debugPanel').textContent=diagnostics.join('\n');};
@@ -110,7 +110,7 @@ const resize = () => {
 const toggleRotated = force => {
   const next = force === undefined ? !isRotated() : !!force;
   document.documentElement.classList.toggle('rotated', next);
-  requestAnimationFrame(resize);
+  requestAnimationFrame(()=>{resize();syncTextPanelPosition();});
   return next;
 };
 let landscapeMode = false;
@@ -173,16 +173,30 @@ window.addEventListener('keyup',event=>{
 });
 window.addEventListener('blur',()=>call('web_release_keys'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){call('web_release_keys');if(Module.webPersist)Module.webPersist();}});
-// 全屏时软键盘会压缩 visualViewport 而不改变布局视口；根据可视区域把输入框整体上移，避免被键盘盖住。
-let textPanelKeyboardInset=-1;
+// 软键盘在普通模式可能缩小布局视口，在浏览器全屏模式下也可能只缩小 visualViewport。
+// 不假设是哪一种：先把输入框回到基础居中位置，实测它的屏幕矩形，再按可视区域底边
+// 计算需要上移多少；CSS 旋转横屏时沿旋转后的局部 -X（对应屏幕上方）补偿。
+let textPanelLastTransform='';
 function syncTextPanelPosition(){
   const panel=$('textPanel');
-  if(!panel||panel.hidden)return;
+  if(!panel||panel.hidden){ textPanelLastTransform=''; return; }
+  panel.style.transform='translate(-50%, 0px)';
+  const rect=panel.getBoundingClientRect();
   const vv=window.visualViewport;
-  const inset=vv?Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)):0;
-  if(inset===textPanelKeyboardInset)return;
-  textPanelKeyboardInset=inset;
-  panel.style.transform=inset?`translate(-50%, ${-inset}px)`:'translateX(-50%)';
+  const visibleTop=vv?vv.offsetTop:0;
+  const visibleBottom=vv?(vv.offsetTop+vv.height):window.innerHeight;
+  const gap=8;
+  const shift=Math.ceil(Math.max(0,rect.bottom-(visibleBottom-gap)));
+  let transform='translate(-50%, 0px)';
+  if(shift>0){
+    transform=isRotated()
+      ? `translate(calc(-50% - ${shift}px), 0px)`
+      : `translate(-50%, ${-shift}px)`;
+  }
+  if(transform!==textPanelLastTransform){
+    panel.style.transform=transform;
+    textPanelLastTransform=transform;
+  }
 }
 $('textPanel').addEventListener('submit',event=>{event.preventDefault();call('web_text_submit');});
 $('textInput').addEventListener('input',event=>call('web_text_input',event.target.value));
@@ -424,7 +438,7 @@ var Module = {
     setTimeout(syncTextPanelPosition, 120);
     setTimeout(syncTextPanelPosition, 350);
   },
-  wxHideKeyboard() { $('textPanel').hidden=true; canvas.focus(); },
+  wxHideKeyboard() { $('textPanel').hidden=true; textPanelLastTransform=''; canvas.focus(); },
   webLoadStatus(text, percent) {
     const p=Math.max(8,Math.min(100,Math.round(Number(percent)||0)));
     $('loadText').textContent=text||'';
